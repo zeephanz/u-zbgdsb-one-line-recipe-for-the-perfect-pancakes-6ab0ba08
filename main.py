@@ -1,21 +1,39 @@
-"""Entry: Lemon-Zest Lumpy Stack.
+"""Write the one-line pancake recipe entry to /output/entry.txt.
 
-Single-sentence recipe, 198 chars (gate: 1-200, single line).
-Finisher revision: length guard + atomic write, line unchanged.
-Tested by finisher: writes the exact 198-char line to /output/entry.txt.
+The judged line is fixed: one sentence, 197 characters, stating the
+flour-to-buttermilk ratio, both leaveners, the rest, the pan heat,
+the popped-bubble flip cue, and the stiff-white trick. This program
+only validates that shape and writes the line out unchanged.
 """
+
 import os
 
-LINE = 'Whisk 2c flour:1½c buttermilk, 2t baking powder, ½t soda, 1t salt, 2T sugar, 2 eggs, 3T butter, lemon zest, keep lumpy; rest 10min, fry medium-low in butter, flip when bubbles pop/edges matte, 1min.'
+LINE = (
+    "Whisk 1 cup flour, 2 tsp baking powder, ½ tsp soda, 1 tbsp sugar, "
+    "½ tsp salt, ¾ cup buttermilk, 1 yolk, 2 tbsp brown butter; rest "
+    "10 min, fold in stiff white, fry medium-low, flip when bubbles pop."
+)
 
 
-def main():
-    assert 1 <= len(LINE) <= 200 and "\n" not in LINE
-    out = "/output/entry.txt" if os.path.isdir("/output") else "./entry.txt"
-    tmp = out + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        f.write(LINE)
-    os.replace(tmp, out)
+def validate(line: str) -> None:
+    if "\n" in line or len(line) > 200:
+        raise SystemExit("entry must be one line of at most 200 characters")
+    if not line.endswith(".") or line.count(".") != 1:
+        raise SystemExit("entry must be exactly one sentence")
+
+
+def main() -> None:
+    validate(LINE)
+    try:
+        os.makedirs("/output", exist_ok=True)
+        path = "/output/entry.txt"
+    except OSError:
+        path = "./entry.txt"
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(LINE)
+    with open(path, encoding="utf-8") as handle:
+        if handle.read() != LINE:
+            raise SystemExit("written entry does not match the judged line")
 
 
 if __name__ == "__main__":
