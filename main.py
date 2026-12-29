@@ -1,39 +1,25 @@
-"""Write the one-line pancake recipe entry to /output/entry.txt.
-
-The judged line is fixed: one sentence, 197 characters, stating the
-flour-to-buttermilk ratio, both leaveners, the rest, the pan heat,
-the popped-bubble flip cue, and the stiff-white trick. This program
-only validates that shape and writes the line out unchanged.
-"""
+"""One-line recipe for the perfect pancakes."""
 
 import os
 
 LINE = (
-    "Whisk 1 cup flour, 2 tsp baking powder, ½ tsp soda, 1 tbsp sugar, "
-    "½ tsp salt, ¾ cup buttermilk, 1 yolk, 2 tbsp brown butter; rest "
-    "10 min, fold in stiff white, fry medium-low, flip when bubbles pop."
+    "Stir 1 cup flour, 2 tsp baking powder and 1/4 tsp soda into 3/4 cup "
+    "buttermilk and a yolk, rest 10 minutes, fold in the whipped white, "
+    "fry on medium-low till bubbles pop and edges set, flip once."
 )
 
 
-def validate(line: str) -> None:
-    if "\n" in line or len(line) > 200:
-        raise SystemExit("entry must be one line of at most 200 characters")
-    if not line.endswith(".") or line.count(".") != 1:
-        raise SystemExit("entry must be exactly one sentence")
+OUTPUT = "/output/entry.txt"
 
 
 def main() -> None:
-    validate(LINE)
-    try:
-        os.makedirs("/output", exist_ok=True)
-        path = "/output/entry.txt"
-    except OSError:
-        path = "./entry.txt"
-    with open(path, "w", encoding="utf-8") as handle:
-        handle.write(LINE)
-    with open(path, encoding="utf-8") as handle:
-        if handle.read() != LINE:
-            raise SystemExit("written entry does not match the judged line")
+    assert 1 <= len(LINE) <= 200, len(LINE)
+    assert "\n" not in LINE and LINE.endswith(".")
+    os.makedirs(os.path.dirname(OUTPUT), exist_ok=True)
+    with open(OUTPUT, "w", encoding="utf-8") as fh:
+        fh.write(LINE + "\n")
+    with open(OUTPUT, encoding="utf-8") as fh:
+        assert fh.read() == LINE + "\n"
 
 
 if __name__ == "__main__":
